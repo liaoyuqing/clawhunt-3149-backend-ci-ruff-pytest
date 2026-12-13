@@ -1,0 +1,28 @@
+YAML parsed OK
+top level keys: ['True', 'concurrency', 'env', 'jobs', 'name', 'permissions']
+triggers: {"pull_request": {"paths": ["backend/**", ".github/workflows/backend-ci.yml"]}, "push": {"branches": ["main"], "paths": ["backend/**", ".github/workflows/backend-ci.yml"]}}
+permissions: {"contents": "read"}
+concurrency: {"cancel-in-progress": true, "group": "backend-ci-${{ github.workflow }}-${{ github.ref }}"}
+env: {"APP_ENV": "ci", "COV_MIN": "80", "DATABASE_URL": "postgresql+psycopg://postgres:postgres@localhost:5432/app_test", "PYTHON_VERSION": "3.11", "REDIS_URL": "redis://localhost:6379/0"}
+jobs: ['lint', 'test']
+job lint: runs-on=ubuntu-latest steps=6
+  uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 sha_len=40
+  uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 sha_len=40
+  uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 sha_len=40
+  run : python -m pip install --upgrade pip
+  run : ruff check backend
+  run : ruff format --check backend
+job test: runs-on=ubuntu-latest steps=9
+  service postgres: image=pgvector/pgvector:pg16 ports=['5432:5432']
+    options=--health-cmd "pg_isready -U postgres -d app_test" --health-interval 10s --health-timeout 5s --health-retries 10 --health-start-period 10s
+  service redis: image=redis:7 ports=['6379:6379']
+    options=--health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 10 --health-start-period 10s
+  uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 sha_len=40
+  uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 sha_len=40
+  uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 sha_len=40
+  run : python -m pip install --upgrade pip
+  run : python backend/scripts/check_services.py
+  run : alembic upgrade head
+  run : pytest -q --cov=app --cov-report=xml --junitxml=report.xml
+  run : python scripts/check_coverage.py coverage.xml
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 sha_len=40

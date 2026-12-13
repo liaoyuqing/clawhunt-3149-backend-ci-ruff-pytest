@@ -1,0 +1,56 @@
+===== negative control AC2: a deliberate ruff violation turns the lint job red =====
+
+The lint job of .github/workflows/backend-ci.yml runs two commands:
+  ruff check backend
+  ruff format --check backend
+
+$ python backend/scripts/inject_ruff_violation.py backend/app/_negative_control.py
+injected a ruff violation into backend\app\_negative_control.py
+
+----- exit code: 0 -----
+
+$ ruff check backend
+backend\app\_negative_control.py:3:8: F401 [*] `os` imported but unused
+  |
+1 | # Deliberately broken module used to prove that the lint job turns red.
+2 | 
+3 | import os  # ruff-violation-injected-by-the-ci-negative-control
+  |        ^^ F401
+4 | import sys  # ruff-violation-injected-by-the-ci-negative-control
+  |
+  = help: Remove unused import: `os`
+
+backend\app\_negative_control.py:4:8: F401 [*] `sys` imported but unused
+  |
+3 | import os  # ruff-violation-injected-by-the-ci-negative-control
+4 | import sys  # ruff-violation-injected-by-the-ci-negative-control
+  |        ^^^ F401
+  |
+  = help: Remove unused import: `sys`
+
+backend\app\_negative_control.py:8:5: F841 Local variable `unused_local` is assigned to but never used
+  |
+7 | def _unused_helper() -> None:  # ruff-violation-injected-by-the-ci-negative-control
+8 |     unused_local = 1  # ruff-violation-injected-by-the-ci-negative-control
+  |     ^^^^^^^^^^^^ F841
+9 |     return None
+  |
+  = help: Remove assignment to unused variable `unused_local`
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+
+----- exit code: 1 -----
+
+$ ruff format --check backend
+19 files already formatted
+
+----- exit code: 0 -----
+
+===== restoring the tree =====
+
+$ rm backend/app/_negative_control.py
+$ ruff check backend
+All checks passed!
+
+----- exit code: 0 -----

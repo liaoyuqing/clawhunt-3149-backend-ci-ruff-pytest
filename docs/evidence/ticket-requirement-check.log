@@ -1,0 +1,28 @@
+===== AC4 and scope check: every requirement of the ticket found in the workflow =====
+
+Source: .github/workflows/backend-ci.yml
+
+PASS  name present
+PASS  on.pull_request.paths
+PASS  on.push.branches main
+PASS  workflow permissions block grants only contents: read
+PASS  concurrency group
+PASS  cancel-in-progress true
+PASS  job lint exists
+PASS  job test exists
+PASS  postgres service image pgvector/pgvector:pg16
+PASS  redis service image redis:7
+PASS  two health checks declared
+PASS  pip cache keyed by the requirements hash
+PASS  alembic upgrade head step
+PASS  pytest with cov and junitxml
+PASS  coverage gate step
+PASS  artifact retention 14 days
+PASS  artifact paths report.xml + coverage.xml
+PASS  APP_ENV=ci in the env block
+PASS  COV_MIN=80 in the env block
+PASS  DATABASE_URL in the env block
+PASS  REDIS_URL in the env block
+PASS  PYTHON_VERSION 3.11
+
+failures: 0

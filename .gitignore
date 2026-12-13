@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+coverage-low.xml
+report.xml
+.mypy_cache/
+
+# CI / editor artefacts
+.idea/
+.vscode/
+.DS_Store
+
+# Never commit real credentials: only the example template is tracked
+.env
+.env.*
+!.env.example
+
+# NOTE: the raw run logs under docs/evidence/ are part of the delivery
+# evidence and are intentionally tracked.

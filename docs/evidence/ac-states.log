@@ -1,0 +1,13 @@
+# Machine readable acceptance criteria state table
+# Fields: AC | status item | expected | measured | evidence file
+AC1 | lint job (ruff check + ruff format --check) | exit 0, "All checks passed!" | exit 0, "All checks passed!" / "18 files already formatted" | docs/evidence/local-ci-pass.log
+AC1 | test job (service containers, alembic, pytest, coverage gate) | exit 0, 10 passed, coverage 93.75 >= COV_MIN 80 | exit 0, 10 passed, measured 93.75, PASS | docs/evidence/local-ci-pass.log
+AC1 | overall pipeline exit code | 0 | 0 ("RESULT: all pipeline steps passed") | docs/evidence/local-ci-pass.log
+AC2 | ruff check backend with an injected violation | non-zero exit, F401/F841 findings | exit 1, "Found 3 errors." (F401 x2, F841 x1) | docs/evidence/ac2-lint-fails-on-ruff-violation.log
+AC2 | ruff check backend after the tree is restored | exit 0 | exit 0, "All checks passed!" | docs/evidence/ac2-lint-fails-on-ruff-violation.log
+AC3 | pytest with an injected uncovered module | exit 0 (tests still pass) | exit 0, 10 passed | docs/evidence/ac3-test-fails-on-low-coverage.log
+AC3 | coverage gate with the injected module | non-zero exit, measured < COV_MIN | exit 1, "FAIL: the measured coverage 26.79% is below COV_MIN 80.00%" | docs/evidence/ac3-test-fails-on-low-coverage.log
+AC3 | coverage gate after the tree is restored | exit 0, measured >= COV_MIN | exit 0, "PASS: the measured coverage 93.75% meets COV_MIN 80.00%" | docs/evidence/ac3-test-fails-on-low-coverage.log
+AC4 | every `uses:` line pinned to a 40 character commit SHA | sha_len = 40 for all 7 uses steps | 7 of 7 uses steps report sha_len=40 | docs/evidence/workflow-pins-and-permissions.log
+AC4 | workflow permissions | only contents: read | permissions: {"contents": "read"} | docs/evidence/workflow-pins-and-permissions.log, docs/evidence/workflow-yaml-validation.log
+AC4 | triggers / concurrency / services / artifact retention | pull_request + push to main with backend/** filter; concurrency with cancel-in-progress; pgvector/pgvector:pg16 + redis:7 with health checks; retention-days 14 | all four confirmed by the YAML parser | docs/evidence/workflow-yaml-validation.log

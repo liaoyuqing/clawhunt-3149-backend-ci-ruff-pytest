@@ -1,0 +1,79 @@
+===== negative control AC3: a coverage below COV_MIN turns the test job red =====
+
+The test job of .github/workflows/backend-ci.yml ends with these two steps:
+  pytest -q --cov=app --cov-report=xml --junitxml=report.xml
+  python scripts/check_coverage.py coverage.xml
+
+The gate reads the line-rate attribute of the Cobertura report and exits
+non-zero when the measured value is below COV_MIN (default 80).
+
+--- Step 1: the green run, the real report ---
+
+$ pytest -q --cov=app --cov-report=xml --junitxml=report.xml
+..........                                                               [100%]
+- generated xml file: E:\AI�ӵ�\Clawhunt-5\delivery\work\3149\backend\report.xml -
+
+---------- coverage: platform win32, python 3.11.9-final-0 -----------
+Coverage XML written to file coverage.xml
+
+10 passed in 3.04s
+
+----- exit code: 0 -----
+
+$ python scripts/check_coverage.py coverage.xml
+COV_MIN=80.00 measured=93.75 report=coverage.xml
+PASS: the measured coverage 93.75% meets COV_MIN 80.00%
+
+----- exit code: 0 -----
+
+--- Step 2: lower the measured coverage on purpose ---
+
+A module with 120 never called functions is added to the application
+package. It is never imported by the test suite, so all of its lines
+count as uncovered.
+
+$ python backend/scripts/inject_coverage_drop.py module backend/app/_coverage_sink.py 120
+wrote backend\app\_coverage_sink.py with 120 uncovered functions
+
+----- exit code: 0 -----
+
+--- Step 3: the test suite still passes, but the coverage is now too low ---
+
+$ pytest -q --cov=app --cov-report=xml --junitxml=report.xml
+..........                                                               [100%]
+- generated xml file: E:\AI�ӵ�\Clawhunt-5\delivery\work\3149\backend\report.xml -
+
+---------- coverage: platform win32, python 3.11.9-final-0 -----------
+Coverage XML written to file coverage.xml
+
+10 passed in 3.27s
+
+----- exit code: 0 -----
+
+--- Step 4: the coverage gate turns the job red ---
+
+$ python scripts/check_coverage.py coverage.xml
+COV_MIN=80.00 measured=26.79 report=coverage.xml
+FAIL: the measured coverage 26.79% is below COV_MIN 80.00%
+
+----- exit code: 1 -----
+
+--- Step 5: restoring the tree and re-running the gate ---
+
+$ rm backend/app/_coverage_sink.py
+$ pytest -q --cov=app --cov-report=xml --junitxml=report.xml
+..........                                                               [100%]
+- generated xml file: E:\AI�ӵ�\Clawhunt-5\delivery\work\3149\backend\report.xml -
+
+---------- coverage: platform win32, python 3.11.9-final-0 -----------
+Coverage XML written to file coverage.xml
+
+10 passed in 3.13s
+
+----- exit code: 0 -----
+
+$ python scripts/check_coverage.py coverage.xml
+COV_MIN=80.00 measured=93.75 report=coverage.xml
+PASS: the measured coverage 93.75% meets COV_MIN 80.00%
+
+----- exit code: 0 -----

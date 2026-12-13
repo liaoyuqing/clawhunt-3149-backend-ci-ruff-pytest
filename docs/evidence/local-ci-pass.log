@@ -1,0 +1,37 @@
+
+===== ruff check backend =====
+$ /e/AI接单/Clawhunt-5/delivery/work/3149/.venv/Scripts/python.exe -m ruff check /e/AI接单/Clawhunt-5/delivery/work/3149/backend
+All checks passed!
+----- exit code: 0 -----
+
+===== ruff format --check =====
+$ /e/AI接单/Clawhunt-5/delivery/work/3149/.venv/Scripts/python.exe -m ruff format --check /e/AI接单/Clawhunt-5/delivery/work/3149/backend
+18 files already formatted
+----- exit code: 0 -----
+
+===== service container check =====
+$ /e/AI接单/Clawhunt-5/delivery/work/3149/.venv/Scripts/python.exe /e/AI接单/Clawhunt-5/delivery/work/3149/backend/scripts/check_services.py
+postgres: PostgreSQL 16.16 on x86_64-pc-linux-gnu
+redis: 3.0.504 ping=True
+PASS: the PostgreSQL and Redis service containers are reachable
+----- exit code: 0 -----
+
+===== alembic upgrade head =====
+----- exit code: 0 -----
+
+===== pytest =====
+..........                                                               [100%]
+- generated xml file: E:\AI�ӵ�\Clawhunt-5\delivery\work\3149\backend\report.xml -
+
+---------- coverage: platform win32, python 3.11.9-final-0 -----------
+Coverage XML written to file coverage.xml
+
+10 passed in 3.81s
+----- exit code: 0 -----
+
+===== coverage gate =====
+COV_MIN=80.00 measured=93.75 report=coverage.xml
+PASS: the measured coverage 93.75% meets COV_MIN 80.00%
+----- exit code: 0 -----
+
+RESULT: all pipeline steps passed

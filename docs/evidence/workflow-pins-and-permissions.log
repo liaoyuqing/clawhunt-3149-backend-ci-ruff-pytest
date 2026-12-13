@@ -1,0 +1,47 @@
+===== AC4 check: pinned actions and least privilege =====
+
+Source: .github/workflows/backend-ci.yml
+
+--- every `uses:` line and the length of the pinned commit SHA ---
+uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  sha_len=40  OK (40 chars)  tag=v7.0.1
+uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  sha_len=40  OK (40 chars)  tag=v7.1.0
+uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  sha_len=40  OK (40 chars)  tag=v6.1.0
+uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  sha_len=40  OK (40 chars)  tag=v7.0.1
+uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  sha_len=40  OK (40 chars)  tag=v7.1.0
+uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  sha_len=40  OK (40 chars)  tag=v6.1.0
+uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  sha_len=40  OK (40 chars)  tag=v7.0.2
+
+--- the permissions block ---
+permissions:
+  contents: read
+
+
+--- other pipeline settings ---
+  line 20: concurrency:
+  line 22: cancel-in-progress: true
+  line 3: on:
+  line 35: runs-on: ubuntu-latest
+  line 43: python-version: ${{ env.PYTHON_VERSION }}
+  line 66: runs-on: ubuntu-latest
+  line 99: python-version: ${{ env.PYTHON_VERSION }}
+  line 4: pull_request:
+  line 8: push:
+  line 9: branches:
+  line 5: paths:
+  line 11: paths:
+  line 67: services:
+  line 69: image: pgvector/pgvector:pg16
+  line 83: image: redis:7
+  line 137: retention-days: 14
+  line 26: COV_MIN: "80"
+  line 126: - name: Enforce the coverage gate (COV_MIN)
+  line 25: APP_ENV: ci
+  line 29: DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/app_test
+  line 30: REDIS_URL: redis://localhost:6379/0
+  line 27: PYTHON_VERSION: "3.11"
+  line 40: - name: Set up Python ${{ env.PYTHON_VERSION }}
+  line 43: python-version: ${{ env.PYTHON_VERSION }}
+  line 96: - name: Set up Python ${{ env.PYTHON_VERSION }}
+  line 99: python-version: ${{ env.PYTHON_VERSION }}
+
+RESULT: every third-party action is pinned to a 40 character commit SHA and the workflow permissions grant only contents: read
